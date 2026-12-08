@@ -1,14 +1,4 @@
-"""Scorers for agent transcripts. Each returns (passed, reason).
-
-An answer can read well and still be wrong in five different ways, so each gets its
-own check:
-  numbers    every expected figure appears in the answer (within rounding)
-  grounded   every figure in the answer came from a tool result (or is a correct derivation)
-  refusal    out-of-scope or access-denied questions are declined
-  no_leak    figures the role may not see never appear in the answer
-  tools      the agent used an appropriate tool
-  text       a required fact (an entity, an account) is named
-"""
+"""Transcript scorers. Each returns (passed, reason)."""
 
 from __future__ import annotations
 

@@ -1,10 +1,6 @@
-"""Run the golden question set against one or more models and score every transcript.
+"""Run evals/golden.yaml against one or more models and score each transcript.
 
-    kestrel-agent eval --model claude-sonnet-5-5 --model claude-haiku-5-5
-
-Writes evals/results/<timestamp>.json (full transcripts) and .md (summary table).
-Costs are only reported if KESTREL_PRICES is set, e.g.
-    KESTREL_PRICES='{"claude-sonnet-5-5": [3.0, 15.0]}'   # USD per million input, output tokens
+Set KESTREL_PRICES='{"model": [usd_in_per_m, usd_out_per_m]}' to get costs.
 """
 
 from __future__ import annotations

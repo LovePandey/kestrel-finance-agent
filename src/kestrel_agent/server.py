@@ -1,17 +1,9 @@
-"""MCP server exposing the Kestrel gold layer as governed finance tools.
-
-Run it for one role (stdio, for Claude Desktop / Claude Code / any MCP client):
+"""MCP server over the Kestrel gold layer, one role per process.
 
     KESTREL_ROLE=controller_dach python -m kestrel_agent.server
 
-Design:
-  - Purpose-built tools first (KPIs, variance drivers, IC breaks, unmapped accounts) so
-    the model rarely needs SQL, and every KPI uses one agreed definition.
-  - run_sql as the escape hatch: guarded by sqlguard, executed against a database that
-    only holds the caller's rows, capped at 500 rows.
-  - Explicit, readable refusals: asking for another region's entity raises a ToolError
-    the model can relay, rather than silently returning nothing.
-  - Every call is audit-logged: role, tool, arguments, outcome, rows, milliseconds.
+Named tools for KPIs, variance, IC and suspense; run_sql for the rest. Asking for an
+entity outside the role is a ToolError, not an empty result. Every call is audited.
 """
 
 from __future__ import annotations
@@ -161,12 +153,13 @@ def create_server(role_name: str | None = None, audit_path: str | None = None) -
         group_by: list[GroupBy] | None = None,
         entities: list[str] | None = None,
     ) -> dict:
-        """Governed finance KPIs over an inclusive month range (YYYY-MM).
+        """KPIs over an inclusive month range (YYYY-MM).
 
-        metrics: any of revenue, budget_revenue, operating_costs, budget_operating_costs,
-        ebitda, budget_ebitda, ebitda_vs_budget, ebitda_margin_pct, suspense_spend.
-        group_by: any of entity, entity_name, month, quarter, year, line, account (empty = one total).
-        entities: entity codes to include; omit for every entity this role can see."""
+        metrics: revenue, budget_revenue, operating_costs, budget_operating_costs, ebitda,
+        budget_ebitda, ebitda_vs_budget, ebitda_margin_pct, suspense_spend.
+        group_by: entity, entity_name, month, quarter, year, line, account (empty = one total).
+        entities: codes to include; omit for every entity the role can see.
+        """
         start, end = _period_bounds(period_from, period_to)
         ents = wh.check_entities(entities)
         if not metrics:
@@ -231,11 +224,12 @@ def create_server(role_name: str | None = None, audit_path: str | None = None) -
     @server.tool()
     @audited
     def run_sql(query: str) -> dict:
-        """Read-only SQL (DuckDB dialect) when the other tools can't answer. One SELECT over:
+        """One read-only SELECT (DuckDB) when the other tools can't answer. Tables:
         budget_vs_actual(entity, entity_name, account, account_name, pl_line, period, budget, actual),
         gl_monthly(entity, period_month, group_account, pl_line, is_intercompany, currency, amount_local,
         amount_eur, pl_amount_eur, line_count, has_unmapped_lines), ic_reconciliation, unmapped_accounts,
-        dim_entity, dim_group_account, and pnl_consolidated for group roles. Max 500 rows."""
+        dim_entity, dim_group_account, and pnl_consolidated for group roles. Max 500 rows.
+        """
         safe = guard(query, wh.tables)
         cols, rows = wh.query(safe)
         truncated = len(rows) > MAX_ROWS

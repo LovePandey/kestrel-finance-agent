@@ -1,9 +1,4 @@
-"""kestrel-agent: ask a question, run the evals, or start the MCP server.
-
-    kestrel-agent ask "What drove the 2025 EBITDA miss?" --role group_fpa
-    kestrel-agent eval --model claude-sonnet-5-5 --model claude-haiku-5-5
-    kestrel-agent serve --role controller_dach          # stdio MCP server
-"""
+"""kestrel-agent ask | eval | serve"""
 
 from __future__ import annotations
 

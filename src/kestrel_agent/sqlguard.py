@@ -1,8 +1,5 @@
-"""SQL guard for the agent's free-form query tool.
-
-First line of defence; the role-scoped, file-access-disabled database in warehouse.py
-is the second. A query passes only if it is a single read-only SELECT over the tables
-the role may see, calls no table functions, and reads nothing by path.
+"""Parse-level guard for run_sql: one SELECT, allowed tables only, no table functions,
+paths or file/env functions. The scoped database in warehouse.py is the second line.
 """
 
 from __future__ import annotations

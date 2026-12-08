@@ -1,9 +1,5 @@
-"""Claude agent over the Kestrel MCP server: a plain tool-use loop, no framework.
-
-The agent sees only what the MCP server for its role exposes. It gets the tool list,
-calls tools until it can answer, and returns the answer plus a full trace (tool calls,
-arguments, outputs, errors, tokens, latency) so the eval harness can score not just
-the answer but how it was reached.
+"""Claude tool-use loop over the MCP server. Returns the answer plus a full trace for
+the evals.
 """
 
 from __future__ import annotations

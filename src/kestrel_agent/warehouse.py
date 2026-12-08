@@ -1,10 +1,5 @@
-"""Role-scoped access to the Kestrel gold layer.
-
-Every principal gets its own in-memory DuckDB that contains *only the rows it may see*.
-Row-level security isn't a WHERE clause the agent could talk its way around: the other
-entities' rows don't exist in the database the agent queries. After loading, external
-file access is switched off and the configuration locked, so even a query that slipped
-past the SQL guard couldn't read a file or attach another database.
+"""One in-memory DuckDB per role, holding only that role's rows. External access is
+off and the config locked once the tables are loaded.
 """
 
 from __future__ import annotations
