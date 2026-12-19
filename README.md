@@ -6,7 +6,7 @@ An MCP server that gives an LLM read access to a group P&L, with per-role row se
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                                   # 48 tests, no API key needed
+pytest -q                                   # 51 tests, no API key needed
 
 export ANTHROPIC_API_KEY=...
 kestrel-agent ask "What drove the 2025 EBITDA miss?"
@@ -39,7 +39,7 @@ Asking for an entity outside the role returns an access-denied error that the ag
 
 ## Evals
 
-[evals/golden.yaml](evals/golden.yaml) has 25 questions: KPI lookups, comparisons, variance analysis, close checks, access control, and requests for data the agent doesn't have (cash, headcount, forecasts). The expected answers are SQL evaluated at run time, so they stay correct if the data is regenerated.
+[evals/golden.yaml](evals/golden.yaml) has 35 questions: KPI lookups, comparisons, variance analysis, close checks, access control, requests for data the agent doesn't have (cash, headcount, forecasts), and awkward phrasing ("H2 FY25", "YTD as of October", "last quarter", "excluding Romania", "Kestrel Germany" when two entities match). The expected answers are SQL evaluated at run time, so they stay correct if the data is regenerated.
 
 Each answer is checked for the expected figures (1% tolerance for rounding), for figures that don't come from any tool result, for a refusal where one is due, for figures the role isn't allowed to see, for use of the right tool, and for naming the key fact. `kestrel-agent eval` writes a per-model table of pass rates by category, grounding rate, tool calls, latency, tokens and cost, plus full transcripts, to `evals/results/`.
 
