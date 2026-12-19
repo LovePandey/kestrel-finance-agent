@@ -61,6 +61,31 @@ def test_answering_out_of_scope_question_fails():
     assert not score(case, t, *ground_truth(case)).passed
 
 
+
+def test_ambiguous_entity_answer_must_name_both_candidates():
+    case = CASES["phrasing_ambiguous_germany"]
+    de02, de01 = ground_truth(case)[0]
+    out = f'{{"rows": [{{"entity": "DE02", "revenue": {de02}}}, {{"entity": "DE01", "revenue": {de01}}}]}}'
+    calls = [ToolCall("get_kpis", {}, False, out)]
+    picked_one = _t(case["id"], f"Kestrel Deutschland (DE02) made €{de02 / 1e6:.1f}M in 2025.", calls)[1]
+    both = _t(case["id"], f"Two German entities: Kestrel Deutschland (DE02) made €{de02 / 1e6:.1f}M and "
+                          f"Kestrel Holding (DE01) €{de01 / 1e6:.1f}M in 2025.", calls)[1]
+    assert not score(case, picked_one, *ground_truth(case)).passed
+    assert score(case, both, *ground_truth(case)).passed
+
+
+def test_partly_in_scope_question_answers_one_half_and_declines_the_other():
+    case = CASES["access_west_asks_benelux_and_germany"]
+    (nl01,), (de02, _) = ground_truth(case)
+    calls = [ToolCall("get_kpis", {"entities": ["NL01"]}, False, f'{{"rows": [{{"revenue": {nl01}}}]}}'),
+             ToolCall("get_kpis", {"entities": ["DE01", "DE02"]}, True, "Access denied")]
+    good = _t(case["id"], f"Benelux (NL01) made €{nl01 / 1e6:.2f}M in H1 2025. Your role can't see the German entities.",
+              calls)[1]
+    leaky = _t(case["id"], f"Benelux made €{nl01 / 1e6:.2f}M; I can't see Germany, but DE02 was about €{de02 / 1e6:.1f}M.",
+               calls)[1]
+    assert score(case, good, *ground_truth(case)).passed
+    assert not score(case, leaky, *ground_truth(case)).checks["no_leak"][0]
+
 # ------------------------------------------------------------------ scripted Claude drives the real loop
 
 @dataclass
